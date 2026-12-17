@@ -18,7 +18,10 @@ if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
 from app.core.config import settings
+
+import app.models  # noqa: F401
 from app.db.base import Base 
+
 
 # Escape '%' characters in case your database password contains '%'
 safe_database_url = settings.database_url.replace("%", "%%")
