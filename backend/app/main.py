@@ -1,51 +1,34 @@
-from fastapi import FastAPI
-from sqlalchemy import text
-from sqlalchemy.exc import SQLAlchemyError
-
-
-from app.db.session import engine
-
-app = FastAPI(
-    title="ProofLoop API",
-    version="0.1.0",
-)
-
-
-@app.get("/health")
-async def health_check():
-    return {
-        "status": "healthy",
-        "application": "ProofLoop API",
-    }
-
-
-@app.get("/health/database")
-async def database_health():
-    try:
-        with engine.connect() as connection:
-            connection.execute(text("SELECT 1"))
-
-        return {
-            "status": "healthy",
-            "database": "connected",
-        }
-
-    except SQLAlchemyError:
-        return {
-            "status": "unhealthy",
-            "database": "disconnected",
-        }
-
-
-
-
-
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from app.core.config import settings
+from app.core.database import verify_database_connection
+from app.db.session import get_db
+
+app = FastAPI(title=settings.app_name)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=[settings.frontend_url],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.get("/health")
+def health_check():
+    return {"status": "healthy"}
+
+
+@app.get("/health/database")
+def database_health_check(db: Session = Depends(get_db)):
+    # Uses the per-request session from get_db() and closes it automatically afterward
+    db.execute(text("SELECT 1"))
+    is_connected = verify_database_connection()
+    return {
+        "status": "healthy" if is_connected else "unhealthy",
+        "database": "connected" if is_connected else "disconnected",
+    }
