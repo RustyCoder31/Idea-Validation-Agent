@@ -23,8 +23,12 @@ def health_check():
     return {"status": "healthy"}
 
 
+from typing import Annotated
+
+
 @app.get("/health/database")
-def database_health_check(db: Session = Depends(get_db)):
+def database_health_check(db: Annotated[Session, Depends(get_db)]):
+
     # Uses the per-request session from get_db() and closes it automatically afterward
     db.execute(text("SELECT 1"))
     is_connected = verify_database_connection()
