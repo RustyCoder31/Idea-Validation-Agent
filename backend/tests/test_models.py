@@ -1,8 +1,11 @@
 import uuid
+
 import pytest
 from sqlalchemy.exc import IntegrityError
+
 from app.db.session import SessionLocal
 from app.models import MembershipStatus, User, Workspace, WorkspaceMember, WorkspaceRole
+
 
 def test_create_and_retrieve_workspace_membership():
     db = SessionLocal()
@@ -72,8 +75,12 @@ def test_project_multiple_runs_and_config_limit():
         db.add_all([run1, run2])
         db.flush()
 
-        cfg1 = RunConfiguration(validation_run_id=run1.id, lead_quantity=40, max_lead_quantity=100)
-        cfg2 = RunConfiguration(validation_run_id=run2.id, lead_quantity=150, max_lead_quantity=300)
+        cfg1 = RunConfiguration(
+            validation_run_id=run1.id, lead_quantity=40, max_lead_quantity=100
+        )
+        cfg2 = RunConfiguration(
+            validation_run_id=run2.id, lead_quantity=150, max_lead_quantity=300
+        )
         db.add_all([cfg1, cfg2])
         db.commit()
 
@@ -84,5 +91,119 @@ def test_project_multiple_runs_and_config_limit():
 
         with pytest.raises(ValueError, match="300"):
             RunConfiguration(validation_run_id=run1.id, max_lead_quantity=301)
+    finally:
+        db.close()
+
+
+from datetime import UTC, datetime
+
+from app.models import (
+    Approval,
+    ApprovalStage,
+    ApprovalStatus,
+    LeadList,
+    LeadListGenerationStatus,
+    OutreachPlaybook,
+    Report,
+    ReportRecommendation,
+    ValidationPlan,
+)
+
+
+def test_research_artifacts_and_versioned_approvals():
+    db = SessionLocal()
+    try:
+        user = User(
+            email=f"reviewer-{uuid.uuid4().hex[:6]}@proofloop.io",
+            display_name="Reviewer",
+        )
+        ws = Workspace(name="Task 6 WS", slug=f"ws6-{uuid.uuid4().hex[:6]}")
+        db.add_all([user, ws])
+        db.flush()
+
+        project = Project(
+            workspace_id=ws.id,
+            name="ProofLoop Core",
+            business_idea="AI customer validation",
+            industry="SaaS",
+            target_market="Founders",
+        )
+        db.add(project)
+        db.flush()
+
+        run = ValidationRun(workspace_id=ws.id, project_id=project.id, run_number=1)
+        db.add(run)
+        db.flush()
+
+        # 1. Create v1 and v2 of ValidationPlan
+        plan_v1 = ValidationPlan(
+            workspace_id=ws.id,
+            validation_run_id=run.id,
+            version=1,
+            research_objectives=["Validate pain point"],
+        )
+        plan_v2 = ValidationPlan(
+            workspace_id=ws.id,
+            validation_run_id=run.id,
+            version=2,
+            research_objectives=["Validate willingness to pay"],
+        )
+        lead_list = LeadList(
+            workspace_id=ws.id,
+            validation_run_id=run.id,
+            version=1,
+            total_discovered_leads=120,
+            total_qualified_leads=45,
+            generation_status=LeadListGenerationStatus.COMPLETED,
+        )
+        playbook = OutreachPlaybook(
+            workspace_id=ws.id,
+            validation_run_id=run.id,
+            version=1,
+            no_pitch_rules=["Never pitch product features on call"],
+        )
+
+        # 2. Reject v1 and approve v2
+        approval_v1 = Approval(
+            workspace_id=ws.id,
+            validation_run_id=run.id,
+            approval_type="gate_1",
+            artifact_type=ApprovalStage.VALIDATION_PLAN,
+            artifact_version=1,
+            status=ApprovalStatus.REJECTED,
+            decided_by_user_id=user.id,
+            decided_at=datetime.now(UTC),
+            comments="Refine ICP questions",
+        )
+        approval_v2 = Approval(
+            workspace_id=ws.id,
+            validation_run_id=run.id,
+            approval_type="gate_1",
+            artifact_type=ApprovalStage.VALIDATION_PLAN,
+            artifact_version=2,
+            status=ApprovalStatus.APPROVED,
+            decided_by_user_id=user.id,
+            decided_at=datetime.now(UTC),
+        )
+
+        # 3. Store final GO report
+        report = Report(
+            workspace_id=ws.id,
+            validation_run_id=run.id,
+            version=1,
+            overall_outcome="Strong demand confirmed across 18 interviews",
+            recommendation=ReportRecommendation.GO,
+            findings=[{"theme": "Manual outreach takes 10+ hrs/week"}],
+        )
+
+        db.add_all(
+            [plan_v1, plan_v2, lead_list, playbook, approval_v1, approval_v2, report]
+        )
+        db.commit()
+
+        db.refresh(run)
+        assert len(run.validation_plans) == 2
+        assert len(run.approvals) == 2
+        assert run.reports[0].recommendation == "GO"
     finally:
         db.close()

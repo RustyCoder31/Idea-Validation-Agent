@@ -35,11 +35,19 @@ class RunConfiguration(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     lead_quantity: Mapped[int] = mapped_column(Integer, default=50, nullable=False)
     max_lead_quantity: Mapped[int] = mapped_column(Integer, default=300, nullable=False)
     icp_threshold: Mapped[float] = mapped_column(Float, default=0.75, nullable=False)
-    min_qualifying_responses: Mapped[int] = mapped_column(Integer, default=10, nullable=False)
+    min_qualifying_responses: Mapped[int] = mapped_column(
+        Integer, default=10, nullable=False
+    )
 
-    email_outreach_enabled: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
-    voice_outreach_enabled: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
-    voice_call_duration_limit_sec: Mapped[int] = mapped_column(Integer, default=300, nullable=False)
+    email_outreach_enabled: Mapped[bool] = mapped_column(
+        Boolean, default=True, nullable=False
+    )
+    voice_outreach_enabled: Mapped[bool] = mapped_column(
+        Boolean, default=False, nullable=False
+    )
+    voice_call_duration_limit_sec: Mapped[int] = mapped_column(
+        Integer, default=300, nullable=False
+    )
 
     extra_settings: Mapped[dict[str, Any]] = mapped_column(
         JSONB,
@@ -47,7 +55,9 @@ class RunConfiguration(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         nullable=False,
     )
 
-    validation_run: Mapped["ValidationRun"] = relationship(back_populates="configuration")
+    validation_run: Mapped["ValidationRun"] = relationship(
+        back_populates="configuration"
+    )
 
     @validates("max_lead_quantity")
     def validate_max_lead_quantity(self, _key: str, value: int) -> int:

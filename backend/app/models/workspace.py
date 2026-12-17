@@ -1,12 +1,15 @@
 from typing import TYPE_CHECKING
+
 from sqlalchemy import String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from app.db.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
 
 if TYPE_CHECKING:
-    from app.models.workspace_member import WorkspaceMember
     from app.models.project import Project
     from app.models.validation_run import ValidationRun
+    from app.models.workspace_member import WorkspaceMember
+
 
 class Workspace(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     __tablename__ = "workspaces"
@@ -32,4 +35,3 @@ class Workspace(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         back_populates="workspace",
         cascade="all, delete-orphan",
     )
-

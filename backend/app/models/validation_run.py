@@ -3,14 +3,28 @@ from datetime import datetime
 from enum import StrEnum
 from typing import TYPE_CHECKING
 
-from sqlalchemy import DateTime, ForeignKey, Index, Integer, String, Text, UniqueConstraint, Uuid
+from sqlalchemy import (
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    Uuid,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, TimestampMixin, UUIDPrimaryKeyMixin, WorkspaceOwnedMixin
 
 if TYPE_CHECKING:
+    from app.models.approval import Approval
+    from app.models.lead_list import LeadList
+    from app.models.outreach_playbook import OutreachPlaybook
     from app.models.project import Project
+    from app.models.report import Report
     from app.models.run_configuration import RunConfiguration
+    from app.models.validation_plan import ValidationPlan
     from app.models.workspace import Workspace
 
 
@@ -66,4 +80,23 @@ class ValidationRun(UUIDPrimaryKeyMixin, TimestampMixin, WorkspaceOwnedMixin, Ba
         cascade="all, delete-orphan",
     )
 
-
+    validation_plans: Mapped[list["ValidationPlan"]] = relationship(
+        back_populates="validation_run",
+        cascade="all, delete-orphan",
+    )
+    lead_lists: Mapped[list["LeadList"]] = relationship(
+        back_populates="validation_run",
+        cascade="all, delete-orphan",
+    )
+    outreach_playbooks: Mapped[list["OutreachPlaybook"]] = relationship(
+        back_populates="validation_run",
+        cascade="all, delete-orphan",
+    )
+    approvals: Mapped[list["Approval"]] = relationship(
+        back_populates="validation_run",
+        cascade="all, delete-orphan",
+    )
+    reports: Mapped[list["Report"]] = relationship(
+        back_populates="validation_run",
+        cascade="all, delete-orphan",
+    )
