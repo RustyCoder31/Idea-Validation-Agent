@@ -1,9 +1,12 @@
 from app.models.approval import Approval, ApprovalStage, ApprovalStatus
+from app.models.lead import Lead, LeadStatus
 from app.models.lead_list import LeadList, LeadListGenerationStatus
+from app.models.lead_source import LeadSource
 from app.models.outreach_playbook import OutreachPlaybook
 from app.models.project import Project, ProjectStatus
 from app.models.report import Report, ReportRecommendation
 from app.models.run_configuration import RunConfiguration
+from app.models.run_lead import RunLead, RunLeadStatus
 from app.models.user import User
 from app.models.validation_plan import ValidationPlan
 from app.models.validation_run import ValidationRun, ValidationRunStatus
@@ -14,8 +17,11 @@ __all__ = [
     "Approval",
     "ApprovalStage",
     "ApprovalStatus",
+    "Lead",
     "LeadList",
     "LeadListGenerationStatus",
+    "LeadSource",
+    "LeadStatus",
     "MembershipStatus",
     "OutreachPlaybook",
     "Project",
@@ -23,6 +29,8 @@ __all__ = [
     "Report",
     "ReportRecommendation",
     "RunConfiguration",
+    "RunLead",
+    "RunLeadStatus",
     "User",
     "ValidationPlan",
     "ValidationRun",
