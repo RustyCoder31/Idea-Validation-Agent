@@ -1,58 +1,21 @@
-import uuid
-from collections.abc import Generator
 from decimal import Decimal
 
 import pytest
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core.database import engine
 from app.models import (
     Lead,
     LeadSource,
-    Project,
     RunLead,
-    ValidationRun,
-    Workspace,
 )
+from tests.support import make_run, make_workspace, rolled_back_session
 
 
 @pytest.fixture
-def db() -> Generator[Session, None, None]:
-    """A session wrapped in an outer transaction that is always rolled back."""
-    connection = engine.connect()
-    outer = connection.begin()
-    session = Session(
-        bind=connection,
-        join_transaction_mode="create_savepoint",
-        autoflush=False,
-        expire_on_commit=False,
-    )
-    try:
+def db():
+    with rolled_back_session() as session:
         yield session
-    finally:
-        session.close()
-        outer.rollback()
-        connection.close()
-
-
-def make_workspace(db: Session) -> Workspace:
-    workspace = Workspace(name="Leads Test", slug=f"leads-{uuid.uuid4().hex[:8]}")
-    db.add(workspace)
-    db.flush()
-    return workspace
-
-
-def make_run(db: Session, workspace: Workspace) -> ValidationRun:
-    project = Project(
-        workspace_id=workspace.id, name="Idea", business_idea="A test idea"
-    )
-    db.add(project)
-    db.flush()
-    run = ValidationRun(workspace_id=workspace.id, project_id=project.id)
-    db.add(run)
-    db.flush()
-    return run
 
 
 def test_email_is_normalized_automatically(db: Session):
