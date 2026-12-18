@@ -10,6 +10,7 @@ from app.models.evidence import CreatedAtMixin, EvidenceOwnedMixin
 if TYPE_CHECKING:
     from app.models.voice_call import VoiceCall
 
+
 class Recording(UUIDPrimaryKeyMixin, CreatedAtMixin, EvidenceOwnedMixin, Base):
     """A pointer to call audio kept in object storage. Never the audio itself."""
 
