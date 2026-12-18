@@ -11,10 +11,14 @@ from app.models import (
     Approval,
     ConsentChannel,
     ConsentRecord,
+    EmailMessage,
     EmailThread,
+    Interaction,
     Lead,
     OutreachPlaybook,
     Project,
+    Transcript,
+    TranscriptTurn,
     ValidationRun,
     VoiceCall,
     Workspace,
@@ -123,3 +127,59 @@ def make_call(db: Session, run: ValidationRun, lead: Lead) -> VoiceCall:
     db.add(call)
     db.flush()
     return call
+
+
+def make_interaction(db: Session, run: ValidationRun, lead: Lead) -> Interaction:
+    call = make_call(db, run, lead)
+    interaction = Interaction(
+        workspace_id=run.workspace_id,
+        validation_run_id=run.id,
+        lead_id=lead.id,
+        interaction_type="voice",
+        voice_call_id=call.id,
+    )
+    db.add(interaction)
+    db.flush()
+    return interaction
+
+
+def make_transcript(db: Session, interaction: Interaction) -> Transcript:
+    transcript = Transcript(
+        workspace_id=interaction.workspace_id,
+        interaction_id=interaction.id,
+        source="machine",
+    )
+    db.add(transcript)
+    db.flush()
+    return transcript
+
+
+def make_turn(
+    db: Session, transcript: Transcript, turn_index: int = 0
+) -> TranscriptTurn:
+    turn = TranscriptTurn(
+        workspace_id=transcript.workspace_id,
+        transcript_id=transcript.id,
+        turn_index=turn_index,
+        speaker="customer",
+        text="I would pay for that.",
+    )
+    db.add(turn)
+    db.flush()
+    return turn
+
+
+def make_message(db: Session, run: ValidationRun, lead: Lead) -> EmailMessage:
+    thread = make_thread(db, run, lead)
+    message = EmailMessage(
+        workspace_id=run.workspace_id,
+        email_thread_id=thread.id,
+        direction="inbound",
+        provider_message_id=uuid.uuid4().hex,
+        sender="a@example.com",
+        recipient="b@example.com",
+        body_text="We lose hours on this every week.",
+    )
+    db.add(message)
+    db.flush()
+    return message
