@@ -9,7 +9,7 @@ This folder explains the database tables in plain English. Each task has its own
 - A solid arrow is a required link. A dashed arrow is an optional link (it may be empty).
 - Every arrow is named after the column that holds the link.
 
-## All tables built so far
+## Chart A — Foundation and leads
 
 ```mermaid
 flowchart LR
@@ -49,6 +49,28 @@ flowchart LR
 
 Not drawn, to keep it readable: `users`, `workspace_members`, and the `workspace_id` link that every business table has.
 
+## Chart B — Consent and webhooks (evidence layer, started in Task 11)
+
+```mermaid
+flowchart LR
+    ws1["workspaces"]
+    lead1["leads"]
+    cons1["consent_records"]
+    hook1["webhook_events"]
+
+    lead1 -->|"workspace_id"| ws1
+    cons1 -->|"workspace_id"| ws1
+    cons1 -->|"lead_id"| lead1
+    hook1 -.->|"workspace_id"| ws1
+
+    classDef essa fill:#e5e7eb,stroke:#6b7280,color:#111;
+    classDef ours fill:#dbeafe,stroke:#2563eb,color:#111;
+    class ws1 essa;
+    class lead1,cons1,hook1 ours;
+```
+
+Evidence tables block deleting the workspace (RESTRICT). Leads and run leads are working data and are removed together with the workspace.
+
 ## Reading order
 
-Start with the workspace (the customer account), then the project (one business idea), then the validation run (one attempt to test the idea). Essa's tables describe the plan, the lead list, the playbook, the approvals and the report for a run. Our tables describe the people involved: first the leads (Task 7, [task-7-leads.md](task-7-leads.md)). Later pages will cover consent and webhooks, sending, replies and calls, and what was learned from them.
+Start with the workspace (the customer account), then the project (one business idea), then the validation run (one attempt to test the idea). Essa's tables describe the plan, the lead list, the playbook, the approvals and the report for a run. Our tables describe the people involved: first the leads (Task 7, [task-7-leads.md](task-7-leads.md)). Then consent and webhooks (Task 11, [task-11-consent-webhooks.md](task-11-consent-webhooks.md)). Later pages will cover sending, replies and calls, and what was learned from them.
