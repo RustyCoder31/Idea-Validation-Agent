@@ -1,5 +1,11 @@
 from app.models.approval import Approval, ApprovalStage, ApprovalStatus
 from app.models.consent_record import ConsentChannel, ConsentRecord, ConsentStatus
+from app.models.dispatch_batch import (
+    DispatchBatch,
+    DispatchBatchStatus,
+    DispatchChannel,
+)
+from app.models.dispatch_record import DispatchRecord, DispatchRecordStatus
 from app.models.evidence import (
     CreatedAtMixin,
     EvidenceOwnedMixin,
@@ -9,6 +15,7 @@ from app.models.evidence import (
 from app.models.lead import Lead, LeadStatus
 from app.models.lead_list import LeadList, LeadListGenerationStatus
 from app.models.lead_source import LeadSource
+from app.models.outbox_event import OutboxEvent, OutboxEventStatus
 from app.models.outreach_playbook import OutreachPlaybook
 from app.models.project import Project, ProjectStatus
 from app.models.report import Report, ReportRecommendation
@@ -29,6 +36,11 @@ __all__ = [
     "ConsentRecord",
     "ConsentStatus",
     "CreatedAtMixin",
+    "DispatchBatch",
+    "DispatchBatchStatus",
+    "DispatchChannel",
+    "DispatchRecord",
+    "DispatchRecordStatus",
     "EvidenceOwnedMixin",
     "Lead",
     "LeadList",
@@ -36,6 +48,8 @@ __all__ = [
     "LeadSource",
     "LeadStatus",
     "MembershipStatus",
+    "OutboxEvent",
+    "OutboxEventStatus",
     "OutreachPlaybook",
     "Project",
     "ProjectStatus",
