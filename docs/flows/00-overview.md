@@ -129,6 +129,38 @@ flowchart LR
 
 All of these are evidence tables: deleting the workspace, run or lead that they point to is blocked. `interactions` also points to `leads` (`lead_id`), not drawn twice.
 
+## Chart E — Transcripts and learning (Task 10)
+
+```mermaid
+flowchart LR
+    run1["validation_runs"]
+    int1["interactions"]
+    msg1["email_messages"]
+    tr1["transcripts"]
+    turn1["transcript_turns"]
+    ann1["annotations"]
+    sig1["customer_signals"]
+    qi1["question_instances"]
+    qe1["question_evaluations"]
+
+    tr1 -->|"interaction_id"| int1
+    turn1 -->|"transcript_id"| tr1
+    ann1 -->|"transcript_turn_id"| turn1
+    sig1 -->|"interaction_id"| int1
+    sig1 -.->|"transcript_turn_id"| turn1
+    sig1 -.->|"email_message_id"| msg1
+    qi1 -->|"validation_run_id"| run1
+    qi1 -.->|"interaction_id"| int1
+    qe1 -->|"question_instance_id"| qi1
+
+    classDef essa fill:#e5e7eb,stroke:#6b7280,color:#111;
+    classDef ours fill:#dbeafe,stroke:#2563eb,color:#111;
+    class run1 essa;
+    class int1,msg1,tr1,turn1,ann1,sig1,qi1,qe1 ours;
+```
+
+Original words (`transcript_turns`) are never edited: comments and grades live in their own tables and start as `unreviewed` until a human checks them.
+
 ## Reading order
 
-Start with the workspace (the customer account), then the project (one business idea), then the validation run (one attempt to test the idea). Essa's tables describe the plan, the lead list, the playbook, the approvals and the report for a run. Our tables describe the people involved: first the leads (Task 7, [task-7-leads.md](task-7-leads.md)). Then consent and webhooks (Task 11, [task-11-consent-webhooks.md](task-11-consent-webhooks.md)). Then sending ([task-8-dispatch.md](task-8-dispatch.md)). Then replies, calls and recordings ([task-9-interactions.md](task-9-interactions.md)). A later page will cover what was learned from them.
+Start with the workspace (the customer account), then the project (one business idea), then the validation run (one attempt to test the idea). Essa's tables describe the plan, the lead list, the playbook, the approvals and the report for a run. Our tables describe the people involved: first the leads (Task 7, [task-7-leads.md](task-7-leads.md)). Then consent and webhooks (Task 11, [task-11-consent-webhooks.md](task-11-consent-webhooks.md)). Then sending ([task-8-dispatch.md](task-8-dispatch.md)). Then replies, calls and recordings ([task-9-interactions.md](task-9-interactions.md)). Finally, what was learned from them ([task-10-transcripts-signals.md](task-10-transcripts-signals.md)). Essa's `audit_log` and `workflow_event` tables are not drawn because they are not built yet.
