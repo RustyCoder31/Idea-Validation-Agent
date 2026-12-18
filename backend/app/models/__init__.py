@@ -1,4 +1,11 @@
 from app.models.approval import Approval, ApprovalStage, ApprovalStatus
+from app.models.consent_record import ConsentChannel, ConsentRecord, ConsentStatus
+from app.models.evidence import (
+    CreatedAtMixin,
+    EvidenceOwnedMixin,
+    VerificationStatus,
+    values_sql,
+)
 from app.models.lead import Lead, LeadStatus
 from app.models.lead_list import LeadList, LeadListGenerationStatus
 from app.models.lead_source import LeadSource
@@ -10,6 +17,7 @@ from app.models.run_lead import RunLead, RunLeadStatus
 from app.models.user import User
 from app.models.validation_plan import ValidationPlan
 from app.models.validation_run import ValidationRun, ValidationRunStatus
+from app.models.webhook_event import WebhookEvent, WebhookProcessingStatus
 from app.models.workspace import Workspace
 from app.models.workspace_member import MembershipStatus, WorkspaceMember, WorkspaceRole
 
@@ -17,6 +25,11 @@ __all__ = [
     "Approval",
     "ApprovalStage",
     "ApprovalStatus",
+    "ConsentChannel",
+    "ConsentRecord",
+    "ConsentStatus",
+    "CreatedAtMixin",
+    "EvidenceOwnedMixin",
     "Lead",
     "LeadList",
     "LeadListGenerationStatus",
@@ -35,7 +48,11 @@ __all__ = [
     "ValidationPlan",
     "ValidationRun",
     "ValidationRunStatus",
+    "VerificationStatus",
+    "WebhookEvent",
+    "WebhookProcessingStatus",
     "Workspace",
     "WorkspaceMember",
     "WorkspaceRole",
+    "values_sql",
 ]
