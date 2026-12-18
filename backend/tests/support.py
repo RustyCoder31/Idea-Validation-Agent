@@ -7,7 +7,14 @@ from contextlib import contextmanager
 from sqlalchemy.orm import Session
 
 from app.core.database import engine
-from app.models import Lead, Project, ValidationRun, Workspace
+from app.models import (
+    Approval,
+    Lead,
+    OutreachPlaybook,
+    Project,
+    ValidationRun,
+    Workspace,
+)
 
 
 @contextmanager
@@ -61,3 +68,23 @@ def make_lead(db: Session, workspace: Workspace) -> Lead:
     db.add(lead)
     db.flush()
     return lead
+
+
+def make_playbook(db: Session, run: ValidationRun) -> OutreachPlaybook:
+    playbook = OutreachPlaybook(workspace_id=run.workspace_id, validation_run_id=run.id)
+    db.add(playbook)
+    db.flush()
+    return playbook
+
+
+def make_approval(db: Session, run: ValidationRun) -> Approval:
+    approval = Approval(
+        workspace_id=run.workspace_id,
+        validation_run_id=run.id,
+        approval_type="outreach_playbook",
+        artifact_type="outreach_playbook",
+        status="approved",
+    )
+    db.add(approval)
+    db.flush()
+    return approval
