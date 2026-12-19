@@ -97,6 +97,38 @@ flowchart LR
 
 `outbox_events` stands alone: it points to other rows by id only. Every table here also has a `workspace_id`, not drawn.
 
+## Chart D — Interactions (Task 9)
+
+```mermaid
+flowchart LR
+    run1["validation_runs"]
+    lead1["leads"]
+    cons1["consent_records"]
+    thr1["email_threads"]
+    msg1["email_messages"]
+    call1["voice_calls"]
+    rec1["recordings"]
+    int1["interactions"]
+
+    thr1 -->|"validation_run_id"| run1
+    thr1 -->|"lead_id"| lead1
+    msg1 -->|"email_thread_id"| thr1
+    call1 -->|"validation_run_id"| run1
+    call1 -->|"lead_id"| lead1
+    rec1 -->|"voice_call_id"| call1
+    rec1 -->|"consent_record_id"| cons1
+    int1 -->|"validation_run_id"| run1
+    int1 -.->|"email_thread_id"| thr1
+    int1 -.->|"voice_call_id"| call1
+
+    classDef essa fill:#e5e7eb,stroke:#6b7280,color:#111;
+    classDef ours fill:#dbeafe,stroke:#2563eb,color:#111;
+    class run1 essa;
+    class lead1,cons1,thr1,msg1,call1,rec1,int1 ours;
+```
+
+All of these are evidence tables: deleting the workspace, run or lead that they point to is blocked. `interactions` also points to `leads` (`lead_id`), not drawn twice.
+
 ## Reading order
 
-Start with the workspace (the customer account), then the project (one business idea), then the validation run (one attempt to test the idea). Essa's tables describe the plan, the lead list, the playbook, the approvals and the report for a run. Our tables describe the people involved: first the leads (Task 7, [task-7-leads.md](task-7-leads.md)). Then consent and webhooks (Task 11, [task-11-consent-webhooks.md](task-11-consent-webhooks.md)). Then sending ([task-8-dispatch.md](task-8-dispatch.md)). Later pages will cover replies and calls, and what was learned from them.
+Start with the workspace (the customer account), then the project (one business idea), then the validation run (one attempt to test the idea). Essa's tables describe the plan, the lead list, the playbook, the approvals and the report for a run. Our tables describe the people involved: first the leads (Task 7, [task-7-leads.md](task-7-leads.md)). Then consent and webhooks (Task 11, [task-11-consent-webhooks.md](task-11-consent-webhooks.md)). Then sending ([task-8-dispatch.md](task-8-dispatch.md)). Then replies, calls and recordings ([task-9-interactions.md](task-9-interactions.md)). A later page will cover what was learned from them.

@@ -9,10 +9,14 @@ from sqlalchemy.orm import Session
 from app.core.database import engine
 from app.models import (
     Approval,
+    ConsentChannel,
+    ConsentRecord,
+    EmailThread,
     Lead,
     OutreachPlaybook,
     Project,
     ValidationRun,
+    VoiceCall,
     Workspace,
 )
 
@@ -88,3 +92,34 @@ def make_approval(db: Session, run: ValidationRun) -> Approval:
     db.add(approval)
     db.flush()
     return approval
+
+
+def make_consent(db: Session, workspace: Workspace, lead: Lead) -> ConsentRecord:
+    consent = ConsentRecord(
+        workspace_id=workspace.id,
+        lead_id=lead.id,
+        channel=ConsentChannel.RECORDING,
+        consent_status="granted",
+        source="test",
+    )
+    db.add(consent)
+    db.flush()
+    return consent
+
+
+def make_thread(db: Session, run: ValidationRun, lead: Lead) -> EmailThread:
+    thread = EmailThread(
+        workspace_id=run.workspace_id, validation_run_id=run.id, lead_id=lead.id
+    )
+    db.add(thread)
+    db.flush()
+    return thread
+
+
+def make_call(db: Session, run: ValidationRun, lead: Lead) -> VoiceCall:
+    call = VoiceCall(
+        workspace_id=run.workspace_id, validation_run_id=run.id, lead_id=lead.id
+    )
+    db.add(call)
+    db.flush()
+    return call
