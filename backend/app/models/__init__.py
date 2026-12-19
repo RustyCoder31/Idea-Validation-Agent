@@ -1,31 +1,68 @@
 from app.models.approval import Approval, ApprovalStage, ApprovalStatus
+from app.models.dispatch_batch import (
+    DispatchBatch,
+    DispatchBatchStatus,
+    DispatchChannel,
+)
+from app.models.dispatch_record import DispatchRecord, DispatchRecordStatus
+from app.models.email_message import EmailDirection, EmailMessage
+from app.models.email_thread import EmailThread
+from app.models.evidence import (
+    CreatedAtMixin,
+    EvidenceOwnedMixin,
+    VerificationStatus,
+    values_sql,
+)
+from app.models.interaction import Interaction, InteractionType
 from app.models.lead import Lead, LeadStatus
 from app.models.lead_list import LeadList, LeadListGenerationStatus
 from app.models.lead_source import LeadSource
+from app.models.outbox_event import OutboxEvent, OutboxEventStatus
 from app.models.outreach_playbook import OutreachPlaybook
 from app.models.project import Project, ProjectStatus
+from app.models.recording import Recording
 from app.models.report import Report, ReportRecommendation
 from app.models.run_configuration import RunConfiguration
 from app.models.run_lead import RunLead, RunLeadStatus
 from app.models.user import User
 from app.models.validation_plan import ValidationPlan
 from app.models.validation_run import ValidationRun, ValidationRunStatus
+from app.models.voice_call import VoiceCall, VoiceCallStatus
 from app.models.workspace import Workspace
-from app.models.workspace_member import MembershipStatus, WorkspaceMember, WorkspaceRole
+from app.models.workspace_member import (
+    MembershipStatus,
+    WorkspaceMember,
+    WorkspaceRole,
+)
 
 __all__ = [
     "Approval",
     "ApprovalStage",
     "ApprovalStatus",
+    "CreatedAtMixin",
+    "DispatchBatch",
+    "DispatchBatchStatus",
+    "DispatchChannel",
+    "DispatchRecord",
+    "DispatchRecordStatus",
+    "EmailDirection",
+    "EmailMessage",
+    "EmailThread",
+    "EvidenceOwnedMixin",
+    "Interaction",
+    "InteractionType",
     "Lead",
     "LeadList",
     "LeadListGenerationStatus",
     "LeadSource",
     "LeadStatus",
     "MembershipStatus",
+    "OutboxEvent",
+    "OutboxEventStatus",
     "OutreachPlaybook",
     "Project",
     "ProjectStatus",
+    "Recording",
     "Report",
     "ReportRecommendation",
     "RunConfiguration",
@@ -35,7 +72,11 @@ __all__ = [
     "ValidationPlan",
     "ValidationRun",
     "ValidationRunStatus",
+    "VerificationStatus",
+    "VoiceCall",
+    "VoiceCallStatus",
     "Workspace",
     "WorkspaceMember",
     "WorkspaceRole",
+    "values_sql",
 ]

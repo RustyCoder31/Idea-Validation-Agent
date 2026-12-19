@@ -59,7 +59,6 @@ def make_run(db: Session, workspace: Workspace) -> ValidationRun:
     return run
 
 
-
 def test_email_is_normalized_automatically(db: Session):
     workspace = make_workspace(db)
     lead = Lead(workspace_id=workspace.id, email="  Jane.Doe@Example.COM ")
@@ -213,5 +212,7 @@ def test_run_lead_stores_explanation_and_evidence_separately(db: Session):
     db.add(run_lead)
     db.flush()
 
-    assert run_lead.qualification_explanation == "Matches target title and SaaS vertical"
+    assert (
+        run_lead.qualification_explanation == "Matches target title and SaaS vertical"
+    )
     assert run_lead.scoring_evidence["matched_title"] == "VP Product"
