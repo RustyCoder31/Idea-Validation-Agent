@@ -1,0 +1,90 @@
+"""Shared test helpers for the lead, consent and evidence model tests."""
+
+import uuid
+from collections.abc import Generator
+from contextlib import contextmanager
+
+from sqlalchemy.orm import Session
+
+from app.core.database import engine
+from app.models import (
+    Approval,
+    Lead,
+    OutreachPlaybook,
+    Project,
+    ValidationRun,
+    Workspace,
+)
+
+
+@contextmanager
+def rolled_back_session() -> Generator[Session, None, None]:
+    """A session inside an outer transaction that is always rolled back.
+
+    Use it from a fixture in each test file:
+
+        @pytest.fixture
+        def db():
+            with rolled_back_session() as session:
+                yield session
+    """
+    connection = engine.connect()
+    outer = connection.begin()
+    session = Session(
+        bind=connection,
+        join_transaction_mode="create_savepoint",
+        autoflush=False,
+        expire_on_commit=False,
+    )
+    try:
+        yield session
+    finally:
+        session.close()
+        outer.rollback()
+        connection.close()
+
+
+def make_workspace(db: Session) -> Workspace:
+    workspace = Workspace(name="Test", slug=f"test-{uuid.uuid4().hex[:8]}")
+    db.add(workspace)
+    db.flush()
+    return workspace
+
+
+def make_run(db: Session, workspace: Workspace) -> ValidationRun:
+    project = Project(
+        workspace_id=workspace.id, name="Idea", business_idea="A test idea"
+    )
+    db.add(project)
+    db.flush()
+    run = ValidationRun(workspace_id=workspace.id, project_id=project.id)
+    db.add(run)
+    db.flush()
+    return run
+
+
+def make_lead(db: Session, workspace: Workspace) -> Lead:
+    lead = Lead(workspace_id=workspace.id, email=f"{uuid.uuid4().hex[:8]}@example.com")
+    db.add(lead)
+    db.flush()
+    return lead
+
+
+def make_playbook(db: Session, run: ValidationRun) -> OutreachPlaybook:
+    playbook = OutreachPlaybook(workspace_id=run.workspace_id, validation_run_id=run.id)
+    db.add(playbook)
+    db.flush()
+    return playbook
+
+
+def make_approval(db: Session, run: ValidationRun) -> Approval:
+    approval = Approval(
+        workspace_id=run.workspace_id,
+        validation_run_id=run.id,
+        approval_type="outreach_playbook",
+        artifact_type="outreach_playbook",
+        status="approved",
+    )
+    db.add(approval)
+    db.flush()
+    return approval
