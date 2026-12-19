@@ -71,32 +71,6 @@ flowchart LR
 
 Evidence tables block deleting the workspace (RESTRICT). Leads and run leads are working data and are removed together with the workspace.
 
-## Chart C — Dispatch (Task 8)
-
-```mermaid
-flowchart LR
-    run1["validation_runs"]
-    play1["outreach_playbooks"]
-    appr1["approvals"]
-    lead1["leads"]
-    batch1["dispatch_batches"]
-    rec1["dispatch_records"]
-    out1["outbox_events"]
-
-    batch1 -->|"validation_run_id"| run1
-    batch1 -->|"outreach_playbook_id"| play1
-    batch1 -->|"approval_id"| appr1
-    rec1 -->|"dispatch_batch_id"| batch1
-    rec1 -->|"lead_id"| lead1
-
-    classDef essa fill:#e5e7eb,stroke:#6b7280,color:#111;
-    classDef ours fill:#dbeafe,stroke:#2563eb,color:#111;
-    class run1,play1,appr1 essa;
-    class lead1,batch1,rec1,out1 ours;
-```
-
-`outbox_events` stands alone: it points to other rows by id only. Every table here also has a `workspace_id`, not drawn.
-
 ## Reading order
 
-Start with the workspace (the customer account), then the project (one business idea), then the validation run (one attempt to test the idea). Essa's tables describe the plan, the lead list, the playbook, the approvals and the report for a run. Our tables describe the people involved: first the leads (Task 7, [task-7-leads.md](task-7-leads.md)). Then consent and webhooks (Task 11, [task-11-consent-webhooks.md](task-11-consent-webhooks.md)). Then sending ([task-8-dispatch.md](task-8-dispatch.md)). Later pages will cover replies and calls, and what was learned from them.
+Start with the workspace (the customer account), then the project (one business idea), then the validation run (one attempt to test the idea). Essa's tables describe the plan, the lead list, the playbook, the approvals and the report for a run. Our tables describe the people involved: first the leads (Task 7, [task-7-leads.md](task-7-leads.md)). Then consent and webhooks (Task 11, [task-11-consent-webhooks.md](task-11-consent-webhooks.md)). Later pages will cover sending, replies and calls, and what was learned from them.
