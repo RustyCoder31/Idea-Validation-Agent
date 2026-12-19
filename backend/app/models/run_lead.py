@@ -1,16 +1,18 @@
 import uuid
 from decimal import Decimal
 from enum import StrEnum
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from sqlalchemy import (
     CheckConstraint,
     ForeignKey,
     Numeric,
     String,
+    Text,
     UniqueConstraint,
     Uuid,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, TimestampMixin, UUIDPrimaryKeyMixin, WorkspaceOwnedMixin
@@ -53,7 +55,6 @@ class RunLead(UUIDPrimaryKeyMixin, TimestampMixin, WorkspaceOwnedMixin, Base):
         index=True,
         nullable=False,
     )
-    # Pins exactly which approved lead-list version this lead came from.
     lead_list_id: Mapped[uuid.UUID | None] = mapped_column(
         Uuid(as_uuid=True),
         ForeignKey("lead_lists.id", ondelete="SET NULL"),
@@ -61,6 +62,12 @@ class RunLead(UUIDPrimaryKeyMixin, TimestampMixin, WorkspaceOwnedMixin, Base):
         nullable=True,
     )
     icp_score: Mapped[Decimal | None] = mapped_column(Numeric(4, 3), nullable=True)
+    qualification_explanation: Mapped[str | None] = mapped_column(Text, nullable=True)
+    scoring_evidence: Mapped[dict[str, Any]] = mapped_column(
+        JSONB,
+        default=dict,
+        nullable=False,
+    )
     status: Mapped[str] = mapped_column(
         String(32),
         default=RunLeadStatus.DISCOVERED,

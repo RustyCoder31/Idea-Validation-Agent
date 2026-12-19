@@ -45,7 +45,11 @@ def make_workspace(db: Session) -> Workspace:
 
 def make_run(db: Session, workspace: Workspace) -> ValidationRun:
     project = Project(
-        workspace_id=workspace.id, name="Idea", business_idea="A test idea"
+        workspace_id=workspace.id,
+        name="Idea",
+        business_idea="A test idea",
+        industry="B2B SaaS",
+        target_market="Early-stage founders",
     )
     db.add(project)
     db.flush()
@@ -53,6 +57,7 @@ def make_run(db: Session, workspace: Workspace) -> ValidationRun:
     db.add(run)
     db.flush()
     return run
+
 
 
 def test_email_is_normalized_automatically(db: Session):
@@ -160,3 +165,53 @@ def test_icp_score_inside_range_is_accepted(db: Session):
         )
     )
     db.flush()
+
+
+def test_duplicate_lead_source_record_id_is_rejected_in_same_workspace(db: Session):
+    workspace = make_workspace(db)
+    lead = Lead(workspace_id=workspace.id, email="f@example.com")
+    db.add(lead)
+    db.flush()
+
+    db.add(
+        LeadSource(
+            workspace_id=workspace.id,
+            lead_id=lead.id,
+            source_type="apollo",
+            source_record_id="apollo-123",
+        )
+    )
+    db.flush()
+
+    db.add(
+        LeadSource(
+            workspace_id=workspace.id,
+            lead_id=lead.id,
+            source_type="apollo",
+            source_record_id="apollo-123",
+        )
+    )
+    with pytest.raises(IntegrityError):
+        db.flush()
+
+
+def test_run_lead_stores_explanation_and_evidence_separately(db: Session):
+    workspace = make_workspace(db)
+    run = make_run(db, workspace)
+    lead = Lead(workspace_id=workspace.id, email="g@example.com")
+    db.add(lead)
+    db.flush()
+
+    run_lead = RunLead(
+        workspace_id=workspace.id,
+        validation_run_id=run.id,
+        lead_id=lead.id,
+        icp_score=Decimal("0.910"),
+        qualification_explanation="Matches target title and SaaS vertical",
+        scoring_evidence={"matched_title": "VP Product", "employee_count": 45},
+    )
+    db.add(run_lead)
+    db.flush()
+
+    assert run_lead.qualification_explanation == "Matches target title and SaaS vertical"
+    assert run_lead.scoring_evidence["matched_title"] == "VP Product"

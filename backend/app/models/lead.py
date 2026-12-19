@@ -1,7 +1,8 @@
 from enum import StrEnum
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from sqlalchemy import Index, String, text
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from app.db.base import Base, TimestampMixin, UUIDPrimaryKeyMixin, WorkspaceOwnedMixin
@@ -45,8 +46,15 @@ class Lead(UUIDPrimaryKeyMixin, TimestampMixin, WorkspaceOwnedMixin, Base):
     email_normalized: Mapped[str | None] = mapped_column(String(320), nullable=True)
     linkedin_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     company_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    company_website: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    industry: Mapped[str | None] = mapped_column(String(120), nullable=True)
     job_title: Mapped[str | None] = mapped_column(String(255), nullable=True)
     country: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    other_contact_details: Mapped[dict[str, Any]] = mapped_column(
+        JSONB,
+        default=dict,
+        nullable=False,
+    )
     status: Mapped[str] = mapped_column(
         String(32),
         default=LeadStatus.NEW,
