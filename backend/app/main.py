@@ -1,13 +1,21 @@
+from typing import Annotated
+
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.api.v1.router import api_router
 from app.core.config import settings
 from app.core.database import verify_database_connection
+from app.core.error_handlers import register_exception_handlers
 from app.db.session import get_db
 
-app = FastAPI(title=settings.app_name)
+app = FastAPI(
+    title=settings.app_name,
+    version="0.1.0",
+    description="Stage-gated, human-in-the-loop idea validation agent API",
+)
 
 app.add_middleware(
     CORSMiddleware,
@@ -17,19 +25,17 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+register_exception_handlers(app)
+app.include_router(api_router, prefix="/api/v1")
 
-@app.get("/health")
+
+@app.get("/health", tags=["Health"])
 def health_check():
     return {"status": "healthy"}
 
 
-from typing import Annotated
-
-
-@app.get("/health/database")
+@app.get("/health/database", tags=["Health"])
 def database_health_check(db: Annotated[Session, Depends(get_db)]):
-
-    # Uses the per-request session from get_db() and closes it automatically afterward
     db.execute(text("SELECT 1"))
     is_connected = verify_database_connection()
     return {
