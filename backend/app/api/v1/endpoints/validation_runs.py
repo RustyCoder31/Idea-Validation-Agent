@@ -1,5 +1,7 @@
 from uuid import UUID
 
+from fastapi import APIRouter, Depends, status
+
 from app.api.deps import (
     ActiveMembership,
     CurrentUser,
@@ -18,7 +20,6 @@ from app.schemas.validation_run import (
     ValidationRunStatusResponse,
 )
 from app.services.validation_run_service import ValidationRunService
-from fastapi import APIRouter, Depends, status
 
 router = APIRouter(prefix="/validation-runs", tags=["Validation Runs"])
 

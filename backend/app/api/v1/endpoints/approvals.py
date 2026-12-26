@@ -1,5 +1,7 @@
 from uuid import UUID
 
+from fastapi import APIRouter, Depends
+
 from app.api.deps import (
     ActiveMembership,
     CurrentUser,
@@ -15,7 +17,6 @@ from app.schemas.approval import (
     ApprovalResponse,
 )
 from app.services.approval_service import ApprovalService
-from fastapi import APIRouter, Depends
 
 router = APIRouter(prefix="/approvals", tags=["Approvals"])
 

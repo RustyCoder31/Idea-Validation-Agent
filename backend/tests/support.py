@@ -2,6 +2,8 @@ import uuid
 from collections.abc import Generator
 from contextlib import contextmanager
 
+from sqlalchemy.orm import Session
+
 from app.core.database import engine
 from app.models import (
     Approval,
@@ -13,7 +15,6 @@ from app.models import (
     VoiceCall,
     Workspace,
 )
-from sqlalchemy.orm import Session
 
 
 @contextmanager

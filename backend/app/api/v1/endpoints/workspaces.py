@@ -1,5 +1,7 @@
 from uuid import UUID
 
+from fastapi import APIRouter, status
+
 from app.api.deps import CurrentUser, DBSession, Pagination
 from app.schemas.workspace import (
     WorkspaceCreate,
@@ -10,7 +12,6 @@ from app.schemas.workspace import (
     WorkspaceResponse,
 )
 from app.services.workspace_service import WorkspaceService
-from fastapi import APIRouter, status
 
 router = APIRouter(prefix="/workspaces", tags=["Workspaces"])
 

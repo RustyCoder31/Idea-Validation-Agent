@@ -1,5 +1,7 @@
 from uuid import UUID
 
+from fastapi import APIRouter, Depends, status
+
 from app.api.deps import (
     ActiveMembership,
     CurrentUser,
@@ -24,7 +26,6 @@ from app.schemas.transcript import (
     TranscriptDetailResponse,
 )
 from app.services.interaction_service import InteractionService
-from fastapi import APIRouter, Depends, status
 
 router = APIRouter(prefix="/interactions", tags=["Interactions"])
 

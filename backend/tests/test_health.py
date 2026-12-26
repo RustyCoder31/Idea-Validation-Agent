@@ -1,7 +1,8 @@
-from app.db.session import get_db
-from app.main import app
 from fastapi.testclient import TestClient
 from sqlalchemy import text
+
+from app.db.session import get_db
+from app.main import app
 
 client = TestClient(app)
 

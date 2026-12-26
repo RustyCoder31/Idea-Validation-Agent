@@ -1,3 +1,5 @@
+from fastapi import APIRouter
+
 from app.api.v1.endpoints import (
     approvals,
     interactions,
@@ -8,7 +10,6 @@ from app.api.v1.endpoints import (
     validation_runs,
     workspaces,
 )
-from fastapi import APIRouter
 
 api_router = APIRouter()
 api_router.include_router(workspaces.router)

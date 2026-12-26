@@ -1,5 +1,7 @@
 from uuid import UUID
 
+from fastapi import APIRouter, Depends, status
+
 from app.api.deps import (
     ActiveMembership,
     CurrentUser,
@@ -20,7 +22,6 @@ from app.schemas.lead import (
     RunLeadResponse,
 )
 from app.services.lead_service import LeadService
-from fastapi import APIRouter, Depends, status
 
 router = APIRouter(prefix="/leads", tags=["Leads"])
 

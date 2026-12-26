@@ -2,6 +2,8 @@ import uuid
 from collections.abc import Generator
 
 import pytest
+from sqlalchemy.orm import Session
+
 from app.core.database import engine
 from app.models import (
     AuditLog,
@@ -12,7 +14,6 @@ from app.models import (
     WorkflowEvent,
     Workspace,
 )
-from sqlalchemy.orm import Session
 
 
 @pytest.fixture

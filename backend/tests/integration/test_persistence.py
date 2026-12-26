@@ -1,6 +1,8 @@
 from decimal import Decimal
 from uuid import uuid4
 
+from sqlalchemy.orm import Session
+
 from app.models.approval import ApprovalStage, ApprovalStatus
 from app.models.customer_signal import SignalStrength
 from app.models.email_message import EmailDirection, EmailMessage
@@ -17,7 +19,6 @@ from app.services.project_service import ProjectService
 from app.services.report_service import ReportService
 from app.services.validation_run_service import ValidationRunService
 from app.services.workspace_service import WorkspaceService
-from sqlalchemy.orm import Session
 
 
 def test_end_to_end_database_persistence(db: Session) -> None:

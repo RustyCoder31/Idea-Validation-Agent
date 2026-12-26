@@ -1,4 +1,7 @@
 import pytest
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
 from app.models import (
     EmailDirection,
     EmailMessage,
@@ -8,9 +11,6 @@ from app.models import (
     Recording,
     VoiceCall,
 )
-from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
-
 from tests.support import (
     make_call,
     make_lead,
