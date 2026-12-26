@@ -28,6 +28,7 @@ jobs:
 
     env:
       DATABASE_URL: postgresql+psycopg://proofloop:local_dev_password@localhost:5432/proofloop
+      TEST_DATABASE_URL: postgresql+psycopg://proofloop:local_dev_password@localhost:5432/proofloop_test
 
     steps:
       - name: Check out the repository
@@ -46,13 +47,24 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Run Ruff linter and format check
+        working-directory: ./backend
+        run: |
+          ruff check .
+          ruff format --check .
+
       - name: Run database migrations
         working-directory: ./backend
         run: alembic upgrade head
 
+      - name: Create isolated test database
+        working-directory: ./backend
+        run: |
+          python -c "import psycopg; conn = psycopg.connect('postgresql://proofloop:local_dev_password@localhost:5432/postgres', autocommit=True); conn.execute('CREATE DATABASE proofloop_test'); conn.close()"
+
       - name: Run backend tests
         working-directory: ./backend
-        run: pytest
+        run: pytest -v
 
       - name: Set up Node
         uses: actions/setup-node@v4
