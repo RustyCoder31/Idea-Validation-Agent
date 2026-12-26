@@ -26,6 +26,8 @@ class Project(UUIDPrimaryKeyMixin, TimestampMixin, WorkspaceOwnedMixin, Base):
     business_idea: Mapped[str] = mapped_column(Text, nullable=False)
     industry: Mapped[str | None] = mapped_column(String(120), nullable=True)
     target_market: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    problem_statement: Mapped[str | None] = mapped_column(Text, nullable=True)
+
     status: Mapped[str] = mapped_column(
         String(32),
         default=ProjectStatus.DRAFT,

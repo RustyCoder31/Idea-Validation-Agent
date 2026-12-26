@@ -2,10 +2,15 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, status
 
-from app.api.deps import ActiveMembership, CurrentUser, DBSession, require_roles
+from app.api.deps import (
+    ActiveMembership,
+    CurrentUser,
+    DBSession,
+    Pagination,
+    require_roles,
+)
 from app.models.dispatch_record import DispatchRecordStatus
 from app.models.workspace_member import WorkspaceRole
-from app.schemas.common import PaginationParams
 from app.schemas.outreach import (
     DispatchBatchCreate,
     DispatchBatchDetailResponse,
@@ -22,7 +27,10 @@ DISPATCH_GUARD = [
     Depends(require_roles(WorkspaceRole.OWNER, WorkspaceRole.ADMIN)),
 ]
 
-@router.get("/runs/{validation_run_id}/playbook", response_model=OutreachPlaybookResponse)
+
+@router.get(
+    "/runs/{validation_run_id}/playbook", response_model=OutreachPlaybookResponse
+)
 def get_run_playbook(
     validation_run_id: UUID,
     db: DBSession,
@@ -35,6 +43,7 @@ def get_run_playbook(
         validation_run_id=validation_run_id,
     )
     return OutreachPlaybookResponse.model_validate(playbook)
+
 
 @router.post(
     "/batches",
@@ -59,13 +68,14 @@ def create_dispatch_batch(
     )
     return _build_batch_detail(batch)
 
+
 @router.get("/batches", response_model=DispatchBatchListResponse)
 def list_dispatch_batches(
     db: DBSession,
     current_user: CurrentUser,
     membership: ActiveMembership,
+    pagination: Pagination,
     validation_run_id: UUID | None = None,
-    pagination: PaginationParams = Depends(),
 ) -> DispatchBatchListResponse:
     items, total = OutreachService(db).list_dispatch_batches(
         workspace_id=membership.workspace_id,
@@ -81,6 +91,7 @@ def list_dispatch_batches(
         offset=pagination.offset,
     )
 
+
 @router.get("/batches/{batch_id}", response_model=DispatchBatchDetailResponse)
 def get_dispatch_batch_status(
     batch_id: UUID,
@@ -95,9 +106,12 @@ def get_dispatch_batch_status(
     )
     return _build_batch_detail(batch)
 
+
 def _build_batch_detail(batch: object) -> DispatchBatchDetailResponse:
     base = DispatchBatchResponse.model_validate(batch)
-    records = [DispatchRecordResponse.model_validate(r) for r in getattr(batch, "records", [])]
+    records = [
+        DispatchRecordResponse.model_validate(r) for r in getattr(batch, "records", [])
+    ]
     sent_count = sum(1 for r in records if r.status == DispatchRecordStatus.SENT)
     failed_count = sum(1 for r in records if r.status == DispatchRecordStatus.FAILED)
     return DispatchBatchDetailResponse(

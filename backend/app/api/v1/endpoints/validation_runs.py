@@ -2,10 +2,15 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, status
 
-from app.api.deps import ActiveMembership, CurrentUser, DBSession, require_roles
+from app.api.deps import (
+    ActiveMembership,
+    CurrentUser,
+    DBSession,
+    Pagination,
+    require_roles,
+)
 from app.models.validation_run import ValidationRunStatus
 from app.models.workspace_member import WorkspaceRole
-from app.schemas.common import PaginationParams
 from app.schemas.validation_run import (
     RunConfigurationUpdate,
     ValidationRunCreate,
@@ -28,6 +33,7 @@ WRITER_GUARD = [
     ),
 ]
 
+
 @router.post(
     "",
     response_model=ValidationRunDetailResponse,
@@ -48,14 +54,15 @@ def create_validation_run(
     )
     return ValidationRunDetailResponse.model_validate(run)
 
+
 @router.get("", response_model=ValidationRunListResponse)
 def list_validation_runs(
     db: DBSession,
     current_user: CurrentUser,
     membership: ActiveMembership,
+    pagination: Pagination,
     project_id: UUID | None = None,
     run_status: ValidationRunStatus | None = None,
-    pagination: PaginationParams = Depends(),
 ) -> ValidationRunListResponse:
     items, total = ValidationRunService(db).list_runs(
         workspace_id=membership.workspace_id,
@@ -72,6 +79,7 @@ def list_validation_runs(
         offset=pagination.offset,
     )
 
+
 @router.get("/{run_id}", response_model=ValidationRunDetailResponse)
 def get_validation_run(
     run_id: UUID,
@@ -86,6 +94,7 @@ def get_validation_run(
     )
     return ValidationRunDetailResponse.model_validate(run)
 
+
 @router.get("/{run_id}/status", response_model=ValidationRunStatusResponse)
 def get_validation_run_status(
     run_id: UUID,
@@ -99,6 +108,7 @@ def get_validation_run_status(
         run_id=run_id,
     )
     return ValidationRunStatusResponse.model_validate(run)
+
 
 @router.patch(
     "/{run_id}/configuration",

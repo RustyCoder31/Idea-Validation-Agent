@@ -13,6 +13,7 @@ from sqlalchemy import (
     UniqueConstraint,
     Uuid,
     func,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -61,6 +62,13 @@ class Report(UUIDPrimaryKeyMixin, TimestampMixin, WorkspaceOwnedMixin, Base):
     evidence_references: Mapped[list[dict[str, Any]]] = mapped_column(
         JSONB,
         default=list,
+        nullable=False,
+    )
+
+    summary_metrics: Mapped[dict[str, Any]] = mapped_column(
+        JSONB,
+        default=dict,
+        server_default=text("'{}'::jsonb"),
         nullable=False,
     )
 

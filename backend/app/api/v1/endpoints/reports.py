@@ -1,9 +1,8 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter
 
-from app.api.deps import ActiveMembership, CurrentUser, DBSession
-from app.schemas.common import PaginationParams
+from app.api.deps import ActiveMembership, CurrentUser, DBSession, Pagination
 from app.schemas.report import (
     ReportDetailResponse,
     ReportListResponse,
@@ -13,13 +12,14 @@ from app.services.report_service import ReportService
 
 router = APIRouter(prefix="/reports", tags=["Reports"])
 
+
 @router.get("", response_model=ReportListResponse)
 def list_reports(
     db: DBSession,
     current_user: CurrentUser,
     membership: ActiveMembership,
+    pagination: Pagination,
     validation_run_id: UUID | None = None,
-    pagination: PaginationParams = Depends(),
 ) -> ReportListResponse:
     items, total = ReportService(db).list_reports(
         workspace_id=membership.workspace_id,
@@ -35,6 +35,7 @@ def list_reports(
         offset=pagination.offset,
     )
 
+
 @router.get("/{report_id}", response_model=ReportDetailResponse)
 def get_report(
     report_id: UUID,
@@ -49,13 +50,14 @@ def get_report(
     )
     return ReportDetailResponse.model_validate(report)
 
+
 @router.get("/runs/{validation_run_id}/versions", response_model=ReportListResponse)
 def list_report_versions(
     validation_run_id: UUID,
     db: DBSession,
     current_user: CurrentUser,
+    pagination: Pagination,
     membership: ActiveMembership,
-    pagination: PaginationParams = Depends(),
 ) -> ReportListResponse:
     items, total = ReportService(db).list_reports(
         workspace_id=membership.workspace_id,

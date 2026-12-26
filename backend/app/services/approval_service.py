@@ -13,6 +13,7 @@ from app.services.workspace_service import WorkspaceService
 
 APPROVER_ROLES = {WorkspaceRole.OWNER, WorkspaceRole.ADMIN}
 
+
 class ApprovalService:
     def __init__(self, db: Session) -> None:
         self.db = db

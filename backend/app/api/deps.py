@@ -9,9 +9,11 @@ from app.core.auth import authenticate_dev_user
 from app.db.session import get_db
 from app.models.user import User
 from app.models.workspace_member import WorkspaceMember, WorkspaceRole
+from app.schemas.common import PaginationParams
 from app.services.workspace_service import WorkspaceService
 
 DBSession = Annotated[Session, Depends(get_db)]
+
 
 def get_current_user(
     db: DBSession,
@@ -19,7 +21,9 @@ def get_current_user(
 ) -> User:
     return authenticate_dev_user(db, x_user_id)
 
+
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
 
 def get_authorized_workspace_member(
     db: DBSession,
@@ -29,14 +33,19 @@ def get_authorized_workspace_member(
     if x_workspace_id is None:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail={"code": "missing_workspace", "message": "Missing X-Workspace-Id header."},
+            detail={
+                "code": "missing_workspace",
+                "message": "Missing X-Workspace-Id header.",
+            },
         )
     return WorkspaceService(db).validate_membership(
         workspace_id=x_workspace_id,
         user_id=current_user.id,
     )
 
+
 ActiveMembership = Annotated[WorkspaceMember, Depends(get_authorized_workspace_member)]
+
 
 def require_roles(
     *allowed_roles: WorkspaceRole,
@@ -55,3 +64,6 @@ def require_roles(
         return membership
 
     return _guard
+
+
+Pagination = Annotated[PaginationParams, Depends()]

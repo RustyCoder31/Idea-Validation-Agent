@@ -1,9 +1,8 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, status
 
-from app.api.deps import CurrentUser, DBSession
-from app.schemas.common import PaginationParams
+from app.api.deps import CurrentUser, DBSession, Pagination
 from app.schemas.workspace import (
     WorkspaceCreate,
     WorkspaceDetailResponse,
@@ -16,7 +15,10 @@ from app.services.workspace_service import WorkspaceService
 
 router = APIRouter(prefix="/workspaces", tags=["Workspaces"])
 
-@router.post("", response_model=WorkspaceDetailResponse, status_code=status.HTTP_201_CREATED)
+
+@router.post(
+    "", response_model=WorkspaceDetailResponse, status_code=status.HTTP_201_CREATED
+)
 def create_workspace(
     payload: WorkspaceCreate,
     db: DBSession,
@@ -29,11 +31,12 @@ def create_workspace(
     )
     return WorkspaceDetailResponse.model_validate(workspace)
 
+
 @router.get("", response_model=WorkspaceListResponse)
 def list_workspaces(
     db: DBSession,
     current_user: CurrentUser,
-    pagination: PaginationParams = Depends(),
+    pagination: Pagination,
 ) -> WorkspaceListResponse:
     items, total = WorkspaceService(db).list_user_workspaces(
         user_id=current_user.id,
@@ -47,6 +50,7 @@ def list_workspaces(
         offset=pagination.offset,
     )
 
+
 @router.get("/{workspace_id}", response_model=WorkspaceDetailResponse)
 def get_workspace(
     workspace_id: UUID,
@@ -59,6 +63,7 @@ def get_workspace(
     )
     return WorkspaceDetailResponse.model_validate(workspace)
 
+
 @router.get("/{workspace_id}/members", response_model=list[WorkspaceMemberResponse])
 def list_workspace_members(
     workspace_id: UUID,
@@ -70,6 +75,7 @@ def list_workspace_members(
         actor_user_id=current_user.id,
     )
     return [WorkspaceMemberResponse.model_validate(m) for m in members]
+
 
 @router.post(
     "/{workspace_id}/members",

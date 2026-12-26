@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.models.approval import Approval, ApprovalStage, ApprovalStatus
 
+
 class ApprovalRepository:
     def __init__(self, db: Session) -> None:
         self.db = db

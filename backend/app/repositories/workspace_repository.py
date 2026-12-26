@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.models.workspace import Workspace
 from app.models.workspace_member import MembershipStatus, WorkspaceMember, WorkspaceRole
 
+
 class WorkspaceRepository:
     def __init__(self, db: Session) -> None:
         self.db = db

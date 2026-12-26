@@ -10,6 +10,7 @@ from app.repositories.report_repository import ReportRepository
 from app.repositories.validation_run_repository import ValidationRunRepository
 from app.services.workspace_service import WorkspaceService
 
+
 class ReportService:
     def __init__(self, db: Session) -> None:
         self.db = db

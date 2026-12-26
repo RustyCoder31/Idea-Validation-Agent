@@ -5,7 +5,8 @@ from uuid import UUID
 from pydantic import Field
 
 from app.models.report import ReportRecommendation
-from app.schemas.common import BaseSchema, IDTimestampMixin, PaginatedResponse
+from app.schemas.common import IDTimestampMixin, PaginatedResponse
+
 
 class ReportResponse(IDTimestampMixin):
     workspace_id: UUID
@@ -15,10 +16,12 @@ class ReportResponse(IDTimestampMixin):
     recommendation: ReportRecommendation
     generated_at: datetime
 
+
 class ReportDetailResponse(ReportResponse):
     findings: list[dict[str, Any]] = Field(default_factory=list)
     evidence_references: list[dict[str, Any]] = Field(default_factory=list)
     summary_metrics: dict[str, Any] = Field(default_factory=dict)
+
 
 class ReportListResponse(PaginatedResponse[ReportResponse]):
     pass

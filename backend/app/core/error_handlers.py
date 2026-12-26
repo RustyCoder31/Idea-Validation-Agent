@@ -22,6 +22,7 @@ STATUS_MAP: dict[type[DomainError], int] = {
     ConflictError: status.HTTP_409_CONFLICT,
 }
 
+
 def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(DomainError)
     async def handle_domain_error(request: Request, exc: DomainError) -> JSONResponse:
@@ -38,7 +39,9 @@ def register_exception_handlers(app: FastAPI) -> None:
         return JSONResponse(status_code=status_code, content=payload.model_dump())
 
     @app.exception_handler(HTTPException)
-    async def handle_http_exception(request: Request, exc: HTTPException) -> JSONResponse:
+    async def handle_http_exception(
+        request: Request, exc: HTTPException
+    ) -> JSONResponse:
         if isinstance(exc.detail, dict):
             code = str(exc.detail.get("code", f"http_{exc.status_code}"))
             message = str(exc.detail.get("message", "Request failed."))

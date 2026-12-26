@@ -11,6 +11,7 @@ from app.services.workspace_service import WorkspaceService
 
 WRITE_ROLES = {WorkspaceRole.OWNER, WorkspaceRole.ADMIN, WorkspaceRole.MEMBER}
 
+
 class ProjectService:
     def __init__(self, db: Session) -> None:
         self.db = db

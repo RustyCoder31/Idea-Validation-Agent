@@ -7,7 +7,11 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.models.annotation import Annotation, AnnotationAuthorType
 from app.models.customer_signal import CustomerSignal, SignalStrength
-from app.models.dispatch_batch import DispatchBatch, DispatchBatchStatus, DispatchChannel
+from app.models.dispatch_batch import (
+    DispatchBatch,
+    DispatchBatchStatus,
+    DispatchChannel,
+)
 from app.models.dispatch_record import DispatchRecord
 from app.models.email_thread import EmailThread
 from app.models.interaction import Interaction, InteractionType
@@ -17,6 +21,7 @@ from app.models.recording import Recording
 from app.models.transcript import Transcript, TranscriptSource
 from app.models.transcript_turn import TranscriptTurn
 from app.models.voice_call import VoiceCall
+
 
 class InteractionRepository:
     def __init__(self, db: Session) -> None:
@@ -150,7 +155,9 @@ class InteractionRepository:
         total = self.db.scalar(select(func.count()).select_from(base.subquery())) or 0
         items = list(
             self.db.scalars(
-                base.order_by(DispatchBatch.created_at.desc()).limit(limit).offset(offset)
+                base.order_by(DispatchBatch.created_at.desc())
+                .limit(limit)
+                .offset(offset)
             )
         )
         return items, total
@@ -243,7 +250,9 @@ class InteractionRepository:
         total = self.db.scalar(select(func.count()).select_from(base.subquery())) or 0
         items = list(
             self.db.scalars(
-                base.order_by(Interaction.occurred_at.desc()).limit(limit).offset(offset)
+                base.order_by(Interaction.occurred_at.desc())
+                .limit(limit)
+                .offset(offset)
             )
         )
         return items, total

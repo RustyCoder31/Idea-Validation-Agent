@@ -2,10 +2,15 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, status
 
-from app.api.deps import ActiveMembership, CurrentUser, DBSession, require_roles
+from app.api.deps import (
+    ActiveMembership,
+    CurrentUser,
+    DBSession,
+    Pagination,
+    require_roles,
+)
 from app.models.project import ProjectStatus
 from app.models.workspace_member import WorkspaceRole
-from app.schemas.common import PaginationParams
 from app.schemas.project import (
     ProjectCreate,
     ProjectDetailResponse,
@@ -26,6 +31,7 @@ WRITER_GUARD = [
         )
     ),
 ]
+
 
 @router.post(
     "",
@@ -50,13 +56,14 @@ def create_project(
     )
     return ProjectResponse.model_validate(project)
 
+
 @router.get("", response_model=ProjectListResponse)
 def list_projects(
     db: DBSession,
     current_user: CurrentUser,
     membership: ActiveMembership,
+    pagination: Pagination,
     project_status: ProjectStatus | None = None,
-    pagination: PaginationParams = Depends(),
 ) -> ProjectListResponse:
     items, total = ProjectService(db).list_projects(
         workspace_id=membership.workspace_id,
@@ -72,6 +79,7 @@ def list_projects(
         offset=pagination.offset,
     )
 
+
 @router.get("/{project_id}", response_model=ProjectDetailResponse)
 def get_project(
     project_id: UUID,
@@ -85,6 +93,7 @@ def get_project(
         project_id=project_id,
     )
     return ProjectDetailResponse.model_validate(project)
+
 
 @router.patch(
     "/{project_id}",
@@ -105,6 +114,7 @@ def update_project(
         **payload.model_dump(exclude_unset=True),
     )
     return ProjectResponse.model_validate(project)
+
 
 @router.post(
     "/{project_id}/archive",

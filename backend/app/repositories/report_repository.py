@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.models.report import Report, ReportRecommendation
 
+
 class ReportRepository:
     def __init__(self, db: Session) -> None:
         self.db = db

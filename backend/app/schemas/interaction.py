@@ -8,6 +8,7 @@ from app.models.interaction import InteractionType
 from app.models.voice_call import VoiceCallStatus
 from app.schemas.common import BaseSchema, IDTimestampMixin, PaginatedResponse
 
+
 class EmailMessageResponse(BaseSchema):
     id: UUID
     email_thread_id: UUID
@@ -19,6 +20,7 @@ class EmailMessageResponse(BaseSchema):
     sent_at: datetime
     created_at: datetime
 
+
 class EmailThreadResponse(BaseSchema):
     id: UUID
     workspace_id: UUID
@@ -29,6 +31,7 @@ class EmailThreadResponse(BaseSchema):
     created_at: datetime
     messages: list[EmailMessageResponse] = Field(default_factory=list)
 
+
 class RecordingResponse(BaseSchema):
     id: UUID
     voice_call_id: UUID
@@ -36,6 +39,7 @@ class RecordingResponse(BaseSchema):
     content_type: str
     size_bytes: int | None = None
     created_at: datetime
+
 
 class VoiceCallResponse(IDTimestampMixin):
     workspace_id: UUID
@@ -46,6 +50,7 @@ class VoiceCallResponse(IDTimestampMixin):
     started_at: datetime | None = None
     duration_seconds: int | None = None
     recordings: list[RecordingResponse] = Field(default_factory=list)
+
 
 class InteractionResponse(BaseSchema):
     id: UUID
@@ -58,9 +63,11 @@ class InteractionResponse(BaseSchema):
     occurred_at: datetime
     created_at: datetime
 
+
 class InteractionDetailResponse(InteractionResponse):
     email_thread: EmailThreadResponse | None = None
     voice_call: VoiceCallResponse | None = None
+
 
 class InteractionListResponse(PaginatedResponse[InteractionResponse]):
     pass

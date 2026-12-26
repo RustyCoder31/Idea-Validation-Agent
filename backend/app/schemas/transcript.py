@@ -11,9 +11,11 @@ from app.models.question_evaluation import EvaluatorType, QuestionOutcome
 from app.models.transcript import TranscriptSource
 from app.schemas.common import BaseSchema, IDTimestampMixin, PaginatedResponse
 
+
 class AnnotationCreate(BaseSchema):
     label: str = Field(min_length=1, max_length=100)
     note: str | None = Field(default=None, max_length=2000)
+
 
 class AnnotationResponse(IDTimestampMixin):
     workspace_id: UUID
@@ -22,6 +24,7 @@ class AnnotationResponse(IDTimestampMixin):
     label: str
     note: str | None = None
     verification_status: VerificationStatus
+
 
 class TranscriptTurnResponse(BaseSchema):
     id: UUID
@@ -33,6 +36,7 @@ class TranscriptTurnResponse(BaseSchema):
     end_offset_ms: int | None = None
     created_at: datetime
 
+
 class TranscriptResponse(BaseSchema):
     id: UUID
     workspace_id: UUID
@@ -42,8 +46,10 @@ class TranscriptResponse(BaseSchema):
     verification_status: VerificationStatus
     created_at: datetime
 
+
 class TranscriptDetailResponse(TranscriptResponse):
     turns: list[TranscriptTurnResponse] = Field(default_factory=list)
+
 
 class CustomerSignalResponse(IDTimestampMixin):
     workspace_id: UUID
@@ -57,8 +63,10 @@ class CustomerSignalResponse(IDTimestampMixin):
     quote_text: str | None = None
     verification_status: VerificationStatus
 
+
 class CustomerSignalListResponse(PaginatedResponse[CustomerSignalResponse]):
     pass
+
 
 class QuestionEvaluationResponse(IDTimestampMixin):
     workspace_id: UUID

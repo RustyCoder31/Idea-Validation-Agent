@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.models.project import Project, ProjectStatus
 
+
 class ProjectRepository:
     def __init__(self, db: Session) -> None:
         self.db = db

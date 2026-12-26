@@ -15,6 +15,7 @@ from app.services.workspace_service import WorkspaceService
 
 WRITE_ROLES = {WorkspaceRole.OWNER, WorkspaceRole.ADMIN, WorkspaceRole.MEMBER}
 
+
 class LeadService:
     def __init__(self, db: Session) -> None:
         self.db = db
@@ -123,9 +124,14 @@ class LeadService:
         if lead is None:
             raise NotFoundError("Lead not found.")
         if lead.status == LeadStatus.OPTED_OUT:
-            raise ConflictError("Cannot associate an opted-out lead with a validation run.")
+            raise ConflictError(
+                "Cannot associate an opted-out lead with a validation run."
+            )
 
-        if self.leads.get_run_lead(workspace_id, validation_run_id, lead_id) is not None:
+        if (
+            self.leads.get_run_lead(workspace_id, validation_run_id, lead_id)
+            is not None
+        ):
             raise ConflictError("Lead is already associated with this validation run.")
 
         if run.configuration is not None:
@@ -148,7 +154,10 @@ class LeadService:
             status=status,
         )
         self.db.commit()
-        return self.leads.get_run_lead(workspace_id, validation_run_id, lead_id) or run_lead
+        return (
+            self.leads.get_run_lead(workspace_id, validation_run_id, lead_id)
+            or run_lead
+        )
 
     def list_run_leads(
         self,

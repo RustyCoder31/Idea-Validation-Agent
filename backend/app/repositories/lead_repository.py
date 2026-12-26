@@ -9,6 +9,7 @@ from app.models.lead import Lead, LeadStatus
 from app.models.lead_source import LeadSource
 from app.models.run_lead import RunLead, RunLeadStatus
 
+
 class LeadRepository:
     def __init__(self, db: Session) -> None:
         self.db = db
@@ -170,7 +171,9 @@ class LeadRepository:
         total = self.db.scalar(select(func.count()).select_from(base.subquery())) or 0
         items = list(
             self.db.scalars(
-                base.order_by(RunLead.icp_score.desc().nulls_last(), RunLead.created_at.asc())
+                base.order_by(
+                    RunLead.icp_score.desc().nulls_last(), RunLead.created_at.asc()
+                )
                 .limit(limit)
                 .offset(offset)
             )

@@ -7,6 +7,7 @@ from app.core.config import settings
 from app.models.user import User
 from app.repositories.user_repository import UserRepository
 
+
 def authenticate_dev_user(db: Session, x_user_id: UUID | None) -> User:
     """Isolated development auth adapter. Replace with JWT/OAuth verification in production."""
     if getattr(settings, "environment", "development") == "production":

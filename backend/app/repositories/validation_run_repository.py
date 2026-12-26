@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.models.run_configuration import RunConfiguration
 from app.models.validation_run import ValidationRun, ValidationRunStatus
 
+
 class ValidationRunRepository:
     def __init__(self, db: Session) -> None:
         self.db = db
@@ -35,10 +36,13 @@ class ValidationRunRepository:
         self.db.add(run)
         self.db.flush()
 
+        data = dict(config_data or {})
+        max_leads = data.get("max_lead_quantity", 300)
+        data.setdefault("lead_quantity", min(50, max_leads))
+
         config = RunConfiguration(
-            workspace_id=workspace_id,
             validation_run_id=run.id,
-            **config_data,
+            **data,
         )
         self.db.add(config)
         self.db.flush()

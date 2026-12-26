@@ -5,7 +5,11 @@ from sqlalchemy.orm import Session
 from app.core.exceptions import ConflictError, NotFoundError, ValidationRuleError
 from app.models.approval import ApprovalStage, ApprovalStatus
 from app.models.audit_log import AuditLog
-from app.models.dispatch_batch import DispatchBatch, DispatchBatchStatus, DispatchChannel
+from app.models.dispatch_batch import (
+    DispatchBatch,
+    DispatchBatchStatus,
+    DispatchChannel,
+)
 from app.models.lead import LeadStatus
 from app.models.outreach_playbook import OutreachPlaybook
 from app.models.workspace_member import WorkspaceRole
@@ -16,6 +20,7 @@ from app.repositories.validation_run_repository import ValidationRunRepository
 from app.services.workspace_service import WorkspaceService
 
 DISPATCH_ROLES = {WorkspaceRole.OWNER, WorkspaceRole.ADMIN}
+
 
 class OutreachService:
     def __init__(self, db: Session) -> None:
@@ -71,13 +76,17 @@ class OutreachService:
             allowed_roles=DISPATCH_ROLES,
         )
         if not lead_ids:
-            raise ValidationRuleError("At least one lead_id is required to create a dispatch batch.")
+            raise ValidationRuleError(
+                "At least one lead_id is required to create a dispatch batch."
+            )
 
         run = self.runs.get_by_id(workspace_id, validation_run_id)
         if run is None:
             raise NotFoundError("Validation run not found.")
 
-        playbook = self.interactions.get_playbook_by_id(workspace_id, outreach_playbook_id)
+        playbook = self.interactions.get_playbook_by_id(
+            workspace_id, outreach_playbook_id
+        )
         if playbook is None or playbook.validation_run_id != validation_run_id:
             raise NotFoundError("Outreach playbook not found for this validation run.")
 
@@ -118,7 +127,9 @@ class OutreachService:
                 channel=channel,
             )
             if (
-                self.interactions.get_dispatch_record_by_idempotency(workspace_id, idem_key)
+                self.interactions.get_dispatch_record_by_idempotency(
+                    workspace_id, idem_key
+                )
                 is not None
             ):
                 raise ConflictError(
@@ -135,7 +146,9 @@ class OutreachService:
             created_records += 1
 
         if created_records == 0:
-            raise ValidationRuleError("No eligible (non-opted-out) leads remain to dispatch.")
+            raise ValidationRuleError(
+                "No eligible (non-opted-out) leads remain to dispatch."
+            )
 
         # Atomic transactional outbox ticket (no live provider calls here)
         self.interactions.add_outbox_event(
@@ -164,7 +177,9 @@ class OutreachService:
             )
         )
         self.db.commit()
-        return self.interactions.get_dispatch_batch_by_id(workspace_id, batch.id) or batch
+        return (
+            self.interactions.get_dispatch_batch_by_id(workspace_id, batch.id) or batch
+        )
 
     def get_dispatch_batch(
         self,

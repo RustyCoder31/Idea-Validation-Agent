@@ -18,6 +18,7 @@ from app.services.workspace_service import WorkspaceService
 
 WRITE_ROLES = {WorkspaceRole.OWNER, WorkspaceRole.ADMIN, WorkspaceRole.MEMBER}
 
+
 class InteractionService:
     def __init__(self, db: Session) -> None:
         self.db = db
@@ -66,12 +67,16 @@ class InteractionService:
         workspace_id: UUID,
         user_id: UUID,
         interaction_id: UUID,
-    ) -> tuple[Interaction, EmailThread | None, tuple[VoiceCall | None, list[Recording]]]:
+    ) -> tuple[
+        Interaction, EmailThread | None, tuple[VoiceCall | None, list[Recording]]
+    ]:
         self.workspace_service.validate_membership(
             workspace_id=workspace_id,
             user_id=user_id,
         )
-        interaction = self.interactions.get_interaction_by_id(workspace_id, interaction_id)
+        interaction = self.interactions.get_interaction_by_id(
+            workspace_id, interaction_id
+        )
         if interaction is None:
             raise NotFoundError("Interaction not found.")
 
@@ -120,7 +125,10 @@ class InteractionService:
         turns: list[dict[str, Any]],
         language: str | None = None,
     ) -> Transcript:
-        if self.interactions.get_interaction_by_id(workspace_id, interaction_id) is None:
+        if (
+            self.interactions.get_interaction_by_id(workspace_id, interaction_id)
+            is None
+        ):
             raise NotFoundError("Interaction not found.")
 
         transcript = self.interactions.create_transcript(
@@ -142,7 +150,9 @@ class InteractionService:
 
         self.db.commit()
         return (
-            self.interactions.get_transcript_for_interaction(workspace_id, interaction_id)
+            self.interactions.get_transcript_for_interaction(
+                workspace_id, interaction_id
+            )
             or transcript
         )
 

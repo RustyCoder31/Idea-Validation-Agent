@@ -1,6 +1,7 @@
 from app.models.annotation import Annotation, AnnotationAuthorType
 from app.models.approval import Approval, ApprovalStage, ApprovalStatus
 from app.models.audit_log import AuditLog
+from app.models.customer_signal import CustomerSignal, SignalStrength
 from app.models.dispatch_batch import (
     DispatchBatch,
     DispatchBatchStatus,
@@ -45,7 +46,6 @@ from app.models.workspace_member import (
     WorkspaceMember,
     WorkspaceRole,
 )
-from app.models.customer_signal import CustomerSignal, SignalStrength
 
 __all__ = [
     "Annotation",
@@ -104,6 +104,4 @@ __all__ = [
     "WorkspaceMember",
     "WorkspaceRole",
     "values_sql",
-    "CustomerSignal",
-    "SignalStrength",
 ]

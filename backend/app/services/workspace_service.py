@@ -11,6 +11,7 @@ from app.repositories.workspace_repository import WorkspaceRepository
 
 ADMIN_ROLES = {WorkspaceRole.OWNER, WorkspaceRole.ADMIN}
 
+
 class WorkspaceService:
     def __init__(self, db: Session) -> None:
         self.db = db
@@ -58,7 +59,10 @@ class WorkspaceService:
         if member is None or member.status != MembershipStatus.ACTIVE:
             raise ForbiddenError("You do not have active membership in this workspace.")
 
-        if allowed_roles is not None and WorkspaceRole(member.role) not in allowed_roles:
+        if (
+            allowed_roles is not None
+            and WorkspaceRole(member.role) not in allowed_roles
+        ):
             raise ForbiddenError("Your workspace role does not permit this action.")
 
         return member
@@ -106,7 +110,9 @@ class WorkspaceService:
 
         existing = self.workspaces.get_membership(workspace_id, target_user_id)
         if existing is not None:
-            raise ConflictError("User already has a membership record in this workspace.")
+            raise ConflictError(
+                "User already has a membership record in this workspace."
+            )
 
         member = self.workspaces.add_member(
             workspace_id=workspace_id,
