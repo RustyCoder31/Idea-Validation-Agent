@@ -1,10 +1,9 @@
 import uuid
 
 import pytest
-from sqlalchemy.exc import IntegrityError
-
 from app.db.session import SessionLocal
 from app.models import MembershipStatus, User, Workspace, WorkspaceMember, WorkspaceRole
+from sqlalchemy.exc import IntegrityError
 
 
 def test_create_and_retrieve_workspace_membership():

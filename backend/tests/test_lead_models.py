@@ -3,9 +3,6 @@ from collections.abc import Generator
 from decimal import Decimal
 
 import pytest
-from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
-
 from app.core.database import engine
 from app.models import (
     Lead,
@@ -15,6 +12,8 @@ from app.models import (
     ValidationRun,
     Workspace,
 )
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 
 
 @pytest.fixture

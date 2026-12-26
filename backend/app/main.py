@@ -29,23 +29,62 @@ Stage-gated, human-in-the-loop idea validation agent API.
 
 OPENAPI_TAGS = [
     {"name": "Health", "description": "Service and PostgreSQL connectivity checks."},
-    {"name": "Workspaces", "description": "Multi-tenant workspaces and role-based member management."},
-    {"name": "Projects", "description": "Startup ideas and validation project workspaces."},
-    {"name": "Validation Runs", "description": "Stage-gated validation run lifecycle and configuration."},
-    {"name": "Approvals", "description": "Human-in-the-loop Gate 1–3 review, approval, and rejection."},
-    {"name": "Leads", "description": "Workspace-deduplicated prospects and run-level ICP scoring."},
-    {"name": "Outreach", "description": "Approved outreach playbooks and idempotent dispatch batches."},
-    {"name": "Interactions", "description": "Immutable email threads, voice calls, transcripts, annotations, and customer signals."},
-    {"name": "Reports", "description": "Versioned GO / PIVOT / KILL validation reports with evidence references."},
+    {
+        "name": "Workspaces",
+        "description": "Multi-tenant workspaces and role-based member management.",
+    },
+    {
+        "name": "Projects",
+        "description": "Startup ideas and validation project workspaces.",
+    },
+    {
+        "name": "Validation Runs",
+        "description": "Stage-gated validation run lifecycle and configuration.",
+    },
+    {
+        "name": "Approvals",
+        "description": "Human-in-the-loop Gate 1–3 review, approval, and rejection.",
+    },
+    {
+        "name": "Leads",
+        "description": "Workspace-deduplicated prospects and run-level ICP scoring.",
+    },
+    {
+        "name": "Outreach",
+        "description": "Approved outreach playbooks and idempotent dispatch batches.",
+    },
+    {
+        "name": "Interactions",
+        "description": "Immutable email threads, voice calls, transcripts, annotations, and customer signals.",
+    },
+    {
+        "name": "Reports",
+        "description": "Versioned GO / PIVOT / KILL validation reports with evidence references.",
+    },
 ]
 
 COMMON_ERROR_RESPONSES = {
     400: {"model": ErrorResponse, "description": "Validation or domain rule error"},
-    401: {"model": ErrorResponse, "description": "Missing or invalid X-User-Id authentication header"},
-    403: {"model": ErrorResponse, "description": "Insufficient role or invalid workspace membership"},
-    404: {"model": ErrorResponse, "description": "Resource not found in the active workspace"},
-    409: {"model": ErrorResponse, "description": "State transition, duplicate, or approval conflict"},
-    422: {"model": ErrorResponse, "description": "Request schema or query parameter validation error"},
+    401: {
+        "model": ErrorResponse,
+        "description": "Missing or invalid X-User-Id authentication header",
+    },
+    403: {
+        "model": ErrorResponse,
+        "description": "Insufficient role or invalid workspace membership",
+    },
+    404: {
+        "model": ErrorResponse,
+        "description": "Resource not found in the active workspace",
+    },
+    409: {
+        "model": ErrorResponse,
+        "description": "State transition, duplicate, or approval conflict",
+    },
+    422: {
+        "model": ErrorResponse,
+        "description": "Request schema or query parameter validation error",
+    },
 }
 
 app = FastAPI(

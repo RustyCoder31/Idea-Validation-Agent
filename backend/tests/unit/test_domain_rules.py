@@ -1,9 +1,6 @@
 from uuid import uuid4
 
 import pytest
-from pydantic import ValidationError
-from sqlalchemy.orm import Session
-
 from app.core.exceptions import ConflictError, ForbiddenError, ValidationRuleError
 from app.models.approval import ApprovalStage, ApprovalStatus
 from app.models.validation_run import ValidationRunStatus
@@ -16,6 +13,8 @@ from app.services.outreach_service import OutreachService
 from app.services.project_service import ProjectService
 from app.services.validation_run_service import ValidationRunService
 from app.services.workspace_service import WorkspaceService
+from pydantic import ValidationError
+from sqlalchemy.orm import Session
 
 
 def test_run_configuration_schema_rejects_excessive_leads() -> None:

@@ -1,7 +1,5 @@
 from uuid import UUID
 
-from fastapi import APIRouter
-
 from app.api.deps import ActiveMembership, CurrentUser, DBSession, Pagination
 from app.schemas.report import (
     ReportDetailResponse,
@@ -9,6 +7,7 @@ from app.schemas.report import (
     ReportResponse,
 )
 from app.services.report_service import ReportService
+from fastapi import APIRouter
 
 router = APIRouter(prefix="/reports", tags=["Reports"])
 

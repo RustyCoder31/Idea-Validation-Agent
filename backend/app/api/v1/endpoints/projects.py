@@ -1,7 +1,5 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, status
-
 from app.api.deps import (
     ActiveMembership,
     CurrentUser,
@@ -19,6 +17,7 @@ from app.schemas.project import (
     ProjectUpdate,
 )
 from app.services.project_service import ProjectService
+from fastapi import APIRouter, Depends, status
 
 router = APIRouter(prefix="/projects", tags=["Projects"])
 

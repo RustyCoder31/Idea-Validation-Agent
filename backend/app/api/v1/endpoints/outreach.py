@@ -1,7 +1,5 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, status
-
 from app.api.deps import (
     ActiveMembership,
     CurrentUser,
@@ -20,6 +18,7 @@ from app.schemas.outreach import (
     OutreachPlaybookResponse,
 )
 from app.services.outreach_service import OutreachService
+from fastapi import APIRouter, Depends, status
 
 router = APIRouter(prefix="/outreach", tags=["Outreach"])
 

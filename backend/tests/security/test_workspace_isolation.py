@@ -1,8 +1,5 @@
 from uuid import uuid4
 
-from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session
-
 from app.models.approval import ApprovalStage
 from app.models.dispatch_batch import DispatchChannel
 from app.models.outreach_playbook import OutreachPlaybook
@@ -13,6 +10,8 @@ from app.services.lead_service import LeadService
 from app.services.project_service import ProjectService
 from app.services.validation_run_service import ValidationRunService
 from app.services.workspace_service import WorkspaceService
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
 
 
 def test_cross_workspace_access_is_denied(client: TestClient, db: Session) -> None:

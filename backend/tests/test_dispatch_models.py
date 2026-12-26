@@ -1,15 +1,15 @@
 import uuid
 
 import pytest
-from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
-
 from app.models import (
     DispatchBatch,
     DispatchChannel,
     DispatchRecord,
     OutboxEvent,
 )
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
 from tests.support import (
     make_approval,
     make_lead,

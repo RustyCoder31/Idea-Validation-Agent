@@ -3,9 +3,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+from app.db.base import Base
 from sqlalchemy import inspect, text
 
-from app.db.base import Base
 from tests.conftest import TEST_DATABASE_URL, test_engine
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]

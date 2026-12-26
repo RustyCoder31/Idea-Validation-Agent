@@ -1,8 +1,5 @@
 from uuid import uuid4
 
-from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session
-
 from app.models.approval import ApprovalStage
 from app.models.email_thread import EmailThread
 from app.models.interaction import InteractionType
@@ -13,6 +10,8 @@ from app.services.approval_service import ApprovalService
 from app.services.interaction_service import InteractionService
 from app.services.report_service import ReportService
 from app.services.workspace_service import WorkspaceService
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
 
 
 def test_api_v1_core_endpoints_lifecycle(client: TestClient, db: Session) -> None:
